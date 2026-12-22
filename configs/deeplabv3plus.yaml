@@ -1,0 +1,16 @@
+# Main model: DeepLabV3+ + ResNet-50, weighted cross-entropy + Dice.
+name: deeplabv3plus
+data_root: data/ai4mars-dataset-merged-0.6
+arch: DeepLabV3Plus
+encoder: resnet50
+encoder_weights: imagenet   # null = train from scratch
+image_size: 512
+val_fraction: 0.1
+batch_size: 8
+num_workers: 4
+epochs: 30
+lr: 1.0e-4
+weight_decay: 1.0e-4
+class_weights: true         # true = sqrt-inverse-frequency weights
+dice_weight: 1.0            # total loss = CE + dice_weight * Dice
+seed: 42

@@ -1,0 +1,10 @@
+torch>=2.4
+torchvision>=0.19
+segmentation-models-pytorch>=0.5
+albumentations>=2.0
+numpy
+pillow
+matplotlib
+pyyaml
+tqdm
+pytest

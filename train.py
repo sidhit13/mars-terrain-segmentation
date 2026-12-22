@@ -32,6 +32,13 @@ def parse_args():
     return args, cfg
 
 
+def save(obj, path):
+    """Write to a temporary file first, so an interruption can't corrupt the checkpoint."""
+    tmp = path.with_suffix(".tmp")
+    torch.save(obj, tmp)
+    tmp.replace(path)
+
+
 @torch.no_grad()
 def validate(model, loader, device):
     model.eval()
@@ -108,10 +115,10 @@ def main():
         improved = (val["miou"] or 0.0) > best
         best = max(best, val["miou"] or 0.0)
         if improved:
-            torch.save({"model": model.state_dict(), "config": cfg, "epoch": epoch, "val": val}, run / "best.pt")
-        torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
-                    "scheduler": scheduler.state_dict(), "scaler": scaler.state_dict(),
-                    "epoch": epoch, "best": best, "config": cfg}, last)
+            save({"model": model.state_dict(), "config": cfg, "epoch": epoch, "val": val}, run / "best.pt")
+        save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
+              "scheduler": scheduler.state_dict(), "scaler": scaler.state_dict(),
+              "epoch": epoch, "best": best, "config": cfg}, last)
     print(f"best val mIoU {best} -> {run / 'best.pt'}")
 
 

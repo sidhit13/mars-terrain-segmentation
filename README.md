@@ -31,7 +31,9 @@ python train.py --config configs/unet_baseline.yaml
 python train.py --config configs/deeplabv3plus.yaml
 ```
 
-Use a CUDA GPU (Colab, Kaggle) for full runs. `--resume` continues an interrupted run, and `--set key=value`
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sidhit13/mars-terrain-segmentation/blob/main/notebooks/train_colab.ipynb)
+
+Use a CUDA GPU for full runs. The Colab notebook above does this and saves results to your Google Drive. `--resume` continues an interrupted run, and `--set key=value`
 overrides any config value. Results go to `runs/<name>/`. The first run downloads ImageNet weights.
 
 ## Evaluate
@@ -52,14 +54,27 @@ This writes `metrics.json` and example overlays. Make all design decisions on `v
 - **Unlabeled pixels (255)** are excluded from loss and metrics. The published labels already mask the rover and
   terrain beyond 30 m.
 - **Test labels** default to `min3`: only pixels where all three experts agree. These are the clearest pixels, so
-  scores on `min1` and `min2` are worth reporting too (`--min-agree`).
+  scores on `min1` are reported too (`--min-agree 1`).
+
+## Limitations
+
+Big rocks are rare: 0.76% of labeled training pixels. The expert test set has very few of them, so its big-rock scores
+(and mIoU, which averages them in) are unreliable. Validation is the main evidence for big-rock performance, though its
+labels are crowdsourced.
+
+| Split | Images | Images with big rock | Big-rock share of labeled pixels |
+|---|---|---|---|
+| Train | 13,957 | 1,820 | 0.76% |
+| Validation | 1,641 | 368 | 2.34% |
+| Test, min1 | 322 | 53 | 0.20% |
+| Test, min3 | 322 | 5 | 0.07% |
 
 ## Results
 
-| Model | mIoU (test) | Big-rock recall | Hazard-as-safe |
-|---|---|---|---|
-| U-Net + ResNet-34 | TBD | TBD | TBD |
-| DeepLabV3+ + ResNet-50 | TBD | TBD | TBD |
+| Model | mIoU (val) | Big-rock recall (val) | Hazard-as-safe (val) | mIoU (test min3 / min1) |
+|---|---|---|---|---|
+| U-Net + ResNet-34 | TBD | TBD | TBD | TBD |
+| DeepLabV3+ + ResNet-50 | TBD | TBD | TBD | TBD |
 
 ## Roadmap
 

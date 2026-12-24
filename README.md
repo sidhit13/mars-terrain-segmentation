@@ -73,8 +73,20 @@ labels are crowdsourced.
 
 | Model | mIoU (val) | Big-rock recall (val) | Hazard-as-safe (val) | mIoU (test min3 / min1) |
 |---|---|---|---|---|
-| U-Net + ResNet-34 | TBD | TBD | TBD | TBD |
+| U-Net + ResNet-34 | 0.845 | 0.748 | 0.087 | TBD |
 | DeepLabV3+ + ResNet-50 | TBD | TBD | TBD | TBD |
+
+U-Net baseline by class (validation, 30 epochs, plain cross-entropy):
+
+| Class | IoU | Precision | Recall |
+|---|---|---|---|
+| Soil | 0.925 | 0.958 | 0.964 |
+| Bedrock | 0.923 | 0.960 | 0.961 |
+| Sand | 0.894 | 0.950 | 0.938 |
+| Big rock | 0.638 | 0.813 | 0.748 |
+
+Pixel accuracy is 95.5%, but it hides the main weakness: the model misses about a quarter of big-rock pixels.
+Validation was also used to pick the best epoch, so these scores may be slightly optimistic.
 
 ## Roadmap
 

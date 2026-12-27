@@ -75,7 +75,7 @@ labels are crowdsourced.
 | Model | mIoU (val) | Big-rock recall (val) | Hazard-as-safe (val) | mIoU (test min3 / min1) |
 |---|---|---|---|---|
 | U-Net + ResNet-34 | 0.845 | 0.748 | 0.087 | TBD |
-| DeepLabV3+ + ResNet-50 | TBD | TBD | TBD | TBD |
+| DeepLabV3+ + ResNet-50 | 0.861 | 0.816 | 0.073 | TBD |
 
 U-Net baseline by class (validation, 30 epochs, plain cross-entropy):
 
@@ -87,7 +87,22 @@ U-Net baseline by class (validation, 30 epochs, plain cross-entropy):
 | Big rock | 0.638 | 0.813 | 0.748 |
 
 Pixel accuracy is 95.5%, but it hides the main weakness: the model misses about a quarter of big-rock pixels.
-Validation was also used to pick the best epoch, so these scores may be slightly optimistic.
+
+DeepLabV3+ by class (validation, 30 epochs, class-weighted cross-entropy + Dice):
+
+| Class | IoU | Precision | Recall |
+|---|---|---|---|
+| Soil | 0.930 | 0.959 | 0.968 |
+| Bedrock | 0.929 | 0.967 | 0.960 |
+| Sand | 0.902 | 0.953 | 0.943 |
+| Big rock | 0.683 | 0.807 | 0.816 |
+
+DeepLabV3+ misses 18% of big-rock pixels, down from 25%, and its hazard-as-safe rate is about 16% lower. Both the
+architecture and the loss changed, so this comparison doesn't show which one helped. A U-Net trained with the
+weighted loss is the next experiment.
+
+Validation was also used to pick the best epoch, so these scores may be slightly optimistic. Each result is from a
+single training run.
 
 ## Roadmap
 

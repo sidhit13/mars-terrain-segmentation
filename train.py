@@ -2,6 +2,7 @@
 import argparse
 import json
 import random
+import time
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +23,7 @@ def parse_args():
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="override config values")
     p.add_argument("--limit", type=int, help="use only N train and N val images (debugging)")
     p.add_argument("--resume", action="store_true", help="continue from this run's last.pt")
+    p.add_argument("--max-hours", type=float, help="stop after the last epoch that fits in this time; resume later")
     args = p.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text())
     for item in args.set:
@@ -49,6 +51,7 @@ def validate(model, loader, device):
 
 
 def main():
+    began = time.time()
     args, cfg = parse_args()
     random.seed(cfg["seed"]); np.random.seed(cfg["seed"]); torch.manual_seed(cfg["seed"])
     device = pick_device()
@@ -88,10 +91,14 @@ def main():
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"])
-        scaler.load_state_dict(state["scaler"])
+        if state["scaler"]:  # empty if the last session ran without a GPU
+            scaler.load_state_dict(state["scaler"])
         start, best = state["epoch"], state["best"]
+        torch.manual_seed(cfg["seed"] + start)  # otherwise a resumed run replays epoch 1's shuffling
 
+    slowest = 0.0
     for epoch in range(start + 1, cfg["epochs"] + 1):
+        epoch_began = time.time()
         model.train()
         total = 0.0
         for images, labels in tqdm(train_loader, desc=f"epoch {epoch}/{cfg['epochs']}", leave=False):
@@ -119,6 +126,12 @@ def main():
         save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
               "scheduler": scheduler.state_dict(), "scaler": scaler.state_dict(),
               "epoch": epoch, "best": best, "config": cfg}, last)
+
+        slowest = max(slowest, time.time() - epoch_began)
+        elapsed = time.time() - began
+        if args.max_hours and epoch < cfg["epochs"] and elapsed + 1.1 * slowest > args.max_hours * 3600:
+            print(f"stopping after epoch {epoch}: the next one may not fit in {args.max_hours} hours. Use --resume to continue.")
+            break
     print(f"best val mIoU {best} -> {run / 'best.pt'}")
 
 

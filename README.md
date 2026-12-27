@@ -33,7 +33,8 @@ python train.py --config configs/deeplabv3plus.yaml
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sidhit13/mars-terrain-segmentation/blob/main/notebooks/train_colab.ipynb)
 
-Use a CUDA GPU for full runs. The Colab notebook above does this and saves results to your Google Drive. `--resume` continues an interrupted run, and `--set key=value`
+Use a CUDA GPU for full runs. The Colab notebook above does this and saves results to your Google Drive.
+For Kaggle, import [notebooks/train_kaggle.ipynb](notebooks/train_kaggle.ipynb). `--resume` continues an interrupted run, and `--set key=value`
 overrides any config value. Results go to `runs/<name>/`. The first run downloads ImageNet weights.
 
 ## Evaluate

@@ -1,0 +1,170 @@
+[
+ {
+  "slug": "ledge",
+  "caption": "Ledge above sand",
+  "file": "NLB_490975284EDR_F0482518NCAM00287M1",
+  "site": 48,
+  "hazard_share": 0.747,
+  "scores": {
+   "unet": {
+    "match": 0.802,
+    "missed": 0.227
+   },
+   "deeplab": {
+    "match": 0.934,
+    "missed": 0.012
+   },
+   "safety": {
+    "match": 0.933,
+    "missed": 0.013
+   }
+  }
+ },
+ {
+  "slug": "boulder",
+  "caption": "Boulders in sand",
+  "file": "NLB_463723277EDR_F0411642NCAM00290M1",
+  "site": 41,
+  "hazard_share": 1.0,
+  "scores": {
+   "unet": {
+    "match": 0.978,
+    "missed": 0.006
+   },
+   "deeplab": {
+    "match": 0.976,
+    "missed": 0.002
+   },
+   "safety": {
+    "match": 0.979,
+    "missed": 0.003
+   }
+  }
+ },
+ {
+  "slug": "lone-rock",
+  "caption": "Lone rock on bedrock",
+  "file": "NLB_432655769EDR_F0160148NCAM00395M1",
+  "site": 16,
+  "hazard_share": 0.053,
+  "scores": {
+   "unet": {
+    "match": 0.957,
+    "missed": 0.012
+   },
+   "deeplab": {
+    "match": 0.975,
+    "missed": 0.014
+   },
+   "safety": {
+    "match": 0.947,
+    "missed": 0.006
+   }
+  }
+ },
+ {
+  "slug": "rover-deck",
+  "caption": "Sand beside the rover",
+  "file": "NLB_451648834EDR_F0311330NCAM06753M1",
+  "site": 31,
+  "hazard_share": 0.54,
+  "scores": {
+   "unet": {
+    "match": 0.923,
+    "missed": 0.006
+   },
+   "deeplab": {
+    "match": 0.932,
+    "missed": 0.003
+   },
+   "safety": {
+    "match": 0.918,
+    "missed": 0.005
+   }
+  }
+ },
+ {
+  "slug": "patchwork",
+  "caption": "Mixed ground",
+  "file": "NLB_484314503EDR_F0471202NCAM00259M1",
+  "site": 47,
+  "hazard_share": 0.383,
+  "scores": {
+   "unet": {
+    "match": 0.995,
+    "missed": 0.0
+   },
+   "deeplab": {
+    "match": 0.995,
+    "missed": 0.002
+   },
+   "safety": {
+    "match": 0.995,
+    "missed": 0.0
+   }
+  }
+ },
+ {
+  "slug": "drift",
+  "caption": "Sand drift",
+  "file": "NLB_483340393EDR_F0470522NCAM00253M1",
+  "site": 47,
+  "hazard_share": 0.991,
+  "scores": {
+   "unet": {
+    "match": 0.984,
+    "missed": 0.001
+   },
+   "deeplab": {
+    "match": 0.948,
+    "missed": 0.036
+   },
+   "safety": {
+    "match": 0.968,
+    "missed": 0.019
+   }
+  }
+ },
+ {
+  "slug": "slabs",
+  "caption": "Missed: large slab",
+  "file": "NLB_486003243EDR_F0481570NCAM00353M1",
+  "site": 48,
+  "hazard_share": 0.119,
+  "scores": {
+   "unet": {
+    "match": 0.914,
+    "missed": 0.723
+   },
+   "deeplab": {
+    "match": 0.882,
+    "missed": 0.992
+   },
+   "safety": {
+    "match": 0.914,
+    "missed": 0.723
+   }
+  }
+ },
+ {
+  "slug": "rubble",
+  "caption": "Missed: small outcrop",
+  "file": "NLB_462573020EDR_F0410000NCAM00270M1",
+  "site": 41,
+  "hazard_share": 0.04,
+  "scores": {
+   "unet": {
+    "match": 0.928,
+    "missed": 0.594
+   },
+   "deeplab": {
+    "match": 0.96,
+    "missed": 1.0
+   },
+   "safety": {
+    "match": 0.976,
+    "missed": 0.594
+   }
+  }
+ }
+]

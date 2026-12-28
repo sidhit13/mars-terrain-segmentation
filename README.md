@@ -74,8 +74,9 @@ labels are crowdsourced.
 
 | Model | mIoU (val) | Big-rock recall (val) | Hazard-as-safe (val) | mIoU (test min3 / min1) |
 |---|---|---|---|---|
-| U-Net + ResNet-34 | 0.845 | 0.748 | 0.087 | TBD |
-| DeepLabV3+ + ResNet-50 | 0.861 | 0.816 | 0.073 | TBD |
+| U-Net + ResNet-34, plain loss | 0.845 | 0.748 | 0.087 | TBD |
+| U-Net + ResNet-34, weighted loss | 0.853 | 0.795 | 0.081 | TBD |
+| DeepLabV3+ + ResNet-50, weighted loss | **0.861** | **0.816** | **0.073** | TBD |
 
 U-Net baseline by class (validation, 30 epochs, plain cross-entropy):
 
@@ -97,11 +98,21 @@ DeepLabV3+ by class (validation, 30 epochs, class-weighted cross-entropy + Dice)
 | Sand | 0.902 | 0.953 | 0.943 |
 | Big rock | 0.683 | 0.807 | 0.816 |
 
-DeepLabV3+ misses 18% of big-rock pixels, down from 25%, and its hazard-as-safe rate is about 16% lower. Both the
-architecture and the loss changed, so this comparison doesn't show which one helped. A U-Net trained with the
-weighted loss is the next experiment.
+U-Net with weighted loss by class (validation, 30 epochs, class-weighted cross-entropy + Dice):
 
-Validation was also used to pick the best epoch, so these scores may be slightly optimistic. Each result is from a
+| Class | IoU | Precision | Recall |
+|---|---|---|---|
+| Soil | 0.928 | 0.961 | 0.965 |
+| Bedrock | 0.930 | 0.963 | 0.964 |
+| Sand | 0.893 | 0.952 | 0.936 |
+| Big rock | 0.663 | 0.799 | 0.795 |
+
+**What helped:** DeepLabV3+ misses 18% of big-rock pixels, down from 25% for the baseline, and its hazard-as-safe rate
+is about 16% lower. Changing only the loss raised U-Net's big-rock recall from 0.748 to 0.795, and switching to
+DeepLabV3+ raised it to 0.816. Hazard-as-safe varied by up to 0.01 between the weighted U-Net's last four epochs, so
+small differences there may be noise.
+
+All scores use the checkpoint with the best validation mIoU. Validation was also used to pick the best epoch, so these scores may be slightly optimistic. Each result is from a
 single training run.
 
 ## Roadmap

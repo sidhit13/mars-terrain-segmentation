@@ -100,6 +100,28 @@ Run once, after all training and model choices were finished. `min3` keeps only 
 - On `min1`, the weighted loss found more big-rock pixels, as on validation, but with slightly more false alarms.
 - Big rock is still the main weakness: on `min1`, only 13-14% of pixels predicted as big rock were labeled big rock.
 
+### Combining models
+
+Follow-up experiment, run after the final test and scored on validation only. Each rule combines the plain U-Net and
+DeepLabV3+ pixel by pixel.
+
+| Rule | mIoU | Big-rock precision | Big-rock recall | Hazard-as-safe |
+|---|---|---|---|---|
+| U-Net alone | 0.845 | 0.813 | 0.748 | 0.087 |
+| DeepLabV3+ alone | 0.861 | 0.807 | 0.816 | 0.073 |
+| DeepLabV3+ for rocks, U-Net elsewhere | 0.857 | 0.807 | 0.816 | 0.077 |
+| Rock only if both say so | 0.856 | **0.895** | 0.704 | 0.087 |
+| Rock if either says so | 0.860 | 0.751 | **0.859** | **0.063** |
+| Average the probabilities | **0.867** | 0.833 | 0.803 | 0.072 |
+
+Averaging gives the best mIoU. For navigation, "rock if either says so" makes the fewest dangerous mistakes, at the cost
+of more false alarms. Both need about twice the compute of a single model. None of these rules has been run on the
+expert test set.
+
+```bash
+python ensemble.py --a runs/unet_baseline/best.pt --b runs/deeplabv3plus/best.pt
+```
+
 ### Validation details
 
 U-Net baseline by class (validation, 30 epochs, plain cross-entropy):

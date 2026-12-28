@@ -69,3 +69,24 @@ def test_loss(weights):
     empty = SegLoss(weights, 1.0)(logits, torch.full_like(target, 255))
     empty.backward()
     assert empty == 0 and logits.grad.isfinite().all()
+
+
+def test_ensemble_rules():
+    from ensemble import combine
+    # Four pixels: both say rock, only a, only b, neither.
+    a = torch.tensor([[.1, .2, .1, .6], [.1, .3, .1, .5], [.5, .1, .1, .3], [.6, .2, .1, .1]]).T[None, :, None]
+    b = torch.tensor([[.2, .1, .1, .6], [.1, .7, .1, .1], [.1, .2, .1, .6], [.5, .3, .1, .1]]).T[None, :, None]
+    got = {k: v.flatten().tolist() for k, v in combine(a, b).items()}
+    assert got == {"a_only": [3, 3, 0, 0], "b_only": [3, 1, 3, 0], "b_for_rocks": [3, 1, 3, 0],
+                   "either_says_rock": [3, 3, 3, 0], "both_say_rock": [3, 1, 0, 0], "average": [3, 1, 3, 0]}
+
+
+def test_ensemble_counting_matches_plain_confusion_matrix():
+    from ensemble import count
+    labels = torch.randint(0, 5, (3, 16, 16))
+    labels[labels == 4] = 255
+    preds = {name: torch.randint(0, 4, (3, 16, 16)) for name in "xyz"}
+    counts = count(preds, labels)
+    for name, pred in preds.items():
+        for i in range(3):
+            assert (counts[name][i] == confusion_matrix(pred[i], labels[i])).all()

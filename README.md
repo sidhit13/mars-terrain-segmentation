@@ -74,9 +74,33 @@ labels are crowdsourced.
 
 | Model | mIoU (val) | Big-rock recall (val) | Hazard-as-safe (val) | mIoU (test min3 / min1) |
 |---|---|---|---|---|
-| U-Net + ResNet-34, plain loss | 0.845 | 0.748 | 0.087 | TBD |
-| U-Net + ResNet-34, weighted loss | 0.853 | 0.795 | 0.081 | TBD |
-| DeepLabV3+ + ResNet-50, weighted loss | **0.861** | **0.816** | **0.073** | TBD |
+| U-Net + ResNet-34, plain loss | 0.845 | 0.748 | 0.087 | **0.856** / **0.675** |
+| U-Net + ResNet-34, weighted loss | 0.853 | 0.795 | 0.081 | 0.805 / 0.667 |
+| DeepLabV3+ + ResNet-50, weighted loss | **0.861** | **0.816** | **0.073** | 0.819 / 0.669 |
+
+DeepLabV3+ was best on validation, but that lead did not carry over to the expert-labeled test set, where the plain
+U-Net was slightly ahead on mIoU.
+
+### Final test
+
+Run once, after all training and model choices were finished. `min3` keeps only pixels where all three experts agree;
+`min1` also keeps pixels labeled by a single expert, so it covers more pixels but is less certain.
+
+| Test set | Model | Soil IoU | Bedrock IoU | Sand IoU | Big-rock IoU | Big-rock precision | Big-rock recall | Hazard-as-safe |
+|---|---|---|---|---|---|---|---|---|
+| min3 | U-Net, plain | 0.985 | 0.934 | 0.963 | 0.542 | 0.548 | 0.981 | 0.033 |
+| min3 | U-Net, weighted | 0.981 | 0.927 | 0.952 | 0.361 | 0.361 | 0.996 | 0.036 |
+| min3 | DeepLabV3+, weighted | 0.984 | 0.931 | 0.957 | 0.402 | 0.402 | 1.000 | 0.035 |
+| min1 | U-Net, plain | 0.918 | 0.810 | 0.851 | 0.122 | 0.140 | 0.487 | 0.127 |
+| min1 | U-Net, weighted | 0.909 | 0.799 | 0.841 | 0.117 | 0.127 | 0.599 | 0.128 |
+| min1 | DeepLabV3+, weighted | 0.914 | 0.800 | 0.843 | 0.117 | 0.130 | 0.558 | 0.130 |
+
+- On soil, bedrock and sand, the three models are within about 0.01 IoU of each other.
+- Most of the U-Net's `min3` lead comes from big rock, which appears in only 5 of those images.
+- On `min1`, the weighted loss found more big-rock pixels, as on validation, but with slightly more false alarms.
+- Big rock is still the main weakness: on `min1`, only 13-14% of pixels predicted as big rock were labeled big rock.
+
+### Validation details
 
 U-Net baseline by class (validation, 30 epochs, plain cross-entropy):
 
@@ -107,7 +131,7 @@ U-Net with weighted loss by class (validation, 30 epochs, class-weighted cross-e
 | Sand | 0.893 | 0.952 | 0.936 |
 | Big rock | 0.663 | 0.799 | 0.795 |
 
-**What helped:** DeepLabV3+ misses 18% of big-rock pixels, down from 25% for the baseline, and its hazard-as-safe rate
+**What helped on validation:** DeepLabV3+ misses 18% of big-rock pixels, down from 25% for the baseline, and its hazard-as-safe rate
 is about 16% lower. Changing only the loss raised U-Net's big-rock recall from 0.748 to 0.795, and switching to
 DeepLabV3+ raised it to 0.816. Hazard-as-safe varied by up to 0.01 between the weighted U-Net's last four epochs, so
 small differences there may be noise.
